@@ -1,0 +1,119 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="UV59vVd3SuV8U_bMC9YA">
+    <mxGraphModel dx="1585" dy="945" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="clientLayer" parent="1" style="swimlane;startSize=30;horizontal=0;fillColor=#f5f5f5;strokeColor=#666666;html=1;" value="Clientes" vertex="1">
+          <mxGeometry height="130" width="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="webClient" parent="clientLayer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Aplicación web" vertex="1">
+          <mxGeometry height="60" width="140" x="160" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="mobileClient" parent="clientLayer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="" vertex="1">
+          <mxGeometry height="60" width="140" x="520" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="partnerClient" parent="clientLayer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Clientes externos" vertex="1">
+          <mxGeometry height="60" width="140" x="880" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="edgeGateway" edge="1" parent="1" source="webClient" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="apiGateway" value="HTTPS / REST">
+          <mxGeometry relative="1" x="0.3953" y="-15" as="geometry">
+            <mxPoint x="15" y="-15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gatewayLayer" parent="1" style="swimlane;startSize=30;horizontal=0;fillColor=#e8f4f8;strokeColor=#6c8ebf;html=1;" value="Capa de entrada" vertex="1">
+          <mxGeometry height="130" width="1420" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="apiGateway" parent="gatewayLayer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="API Gateway" vertex="1">
+          <mxGeometry height="60" width="160" x="520" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="userService" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Servicio de autenticacion y usuarios" vertex="1">
+          <mxGeometry height="60" width="140" x="220" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="orderService" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Servicio de solicitud de retiro" vertex="1">
+          <mxGeometry height="60" width="140" x="400" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogService" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Servicio de flota" vertex="1">
+          <mxGeometry height="60" width="140" x="580" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="paymentService" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Servicio de rutas" vertex="1">
+          <mxGeometry height="60" width="140" x="760" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="serviceLabel" parent="1" style="text;html=1;fontStyle=1;fontSize=16;align=left;" value="Microservicios" vertex="1">
+          <mxGeometry height="30" width="180" x="40" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="dataLabel" parent="1" style="text;html=1;fontStyle=1;fontSize=16;align=left;" value="Persistencia y mensajería" vertex="1">
+          <mxGeometry height="30" width="250" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="userDb" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="BD Usuarios" vertex="1">
+          <mxGeometry height="70" width="100" x="240" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="orderDb" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="BD Solicitudes" vertex="1">
+          <mxGeometry height="70" width="100" x="400" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogDb" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="BD Flotas" vertex="1">
+          <mxGeometry height="70" width="100" x="580" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="paymentDb" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="BD Rutas" vertex="1">
+          <mxGeometry height="70" width="100" x="760" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="mobileClient" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="apiGateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="partnerClient" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="apiGateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="apiGateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="userService" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="apiGateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="orderService" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="apiGateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="catalogService" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="apiGateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="paymentService" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="orderService" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="orderDb" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="catalogService" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="catalogDb" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="paymentService" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;" target="paymentDb" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="SKMaP6lF1deYhUwvwNL8-2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=classic;html=1;curved=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300.08" y="410.08" />
+              <mxPoint x="300.08" y="650.08" />
+            </Array>
+            <mxPoint x="310" y="410" as="sourcePoint" />
+            <mxPoint x="290" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SKMaP6lF1deYhUwvwNL8-3" edge="1" parent="1" source="SKMaP6lF1deYhUwvwNL8-6" style="endArrow=none;dashed=1;html=1;rounded=0;fontSize=12;startSize=8;endSize=8;curved=1;entryX=0.881;entryY=0.935;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0;exitDx=0;exitDy=0;endFill=0;startArrow=classic;startFill=1;" target="orderService" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="523.34" y="730" as="sourcePoint" />
+            <mxPoint x="1250" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SKMaP6lF1deYhUwvwNL8-4" edge="1" parent="1" source="SKMaP6lF1deYhUwvwNL8-6" style="endArrow=classic;dashed=1;html=1;rounded=0;fontSize=12;startSize=8;endSize=8;entryX=0.852;entryY=1.017;entryDx=0;entryDy=0;entryPerimeter=0;edgeStyle=orthogonalEdgeStyle;startArrow=none;startFill=0;endFill=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="catalogService" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="640.08" y="772.69" />
+              <mxPoint x="699.31" y="772.69" />
+            </Array>
+            <mxPoint x="650" y="772.69" as="sourcePoint" />
+            <mxPoint x="701.06" y="660" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SKMaP6lF1deYhUwvwNL8-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#E51400,#CC0000);fontColor=#ffffff;strokeColor=#B20000;opacity=80;" value="&lt;span&gt;Cola retiro creado&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="520" y="750" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
