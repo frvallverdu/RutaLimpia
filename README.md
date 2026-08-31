@@ -1,3 +1,3 @@
 # RutaLimpia
 
-Intengrantes : Francisco Vallverdú ; Diego Ramos
+Integrantes : Francisco Vallverdú ; Diego Ramos
