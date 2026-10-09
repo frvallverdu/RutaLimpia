@@ -19,14 +19,14 @@ public class Camion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long idCamion;
 
     @Column(nullable = false, unique = true)
     private String patente;
 
     @Column(nullable = false)
-    private Double capacidadKg;
+    private Double capacidad;
 
     @Column(nullable = false)
-    private Boolean disponible = true;
+    private String estado;
 }
