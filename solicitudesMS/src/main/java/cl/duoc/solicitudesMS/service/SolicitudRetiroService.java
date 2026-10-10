@@ -1,30 +1,49 @@
 package cl.duoc.solicitudesMS.service;
 
 import cl.duoc.solicitudesMS.dto.CrearSolicitudDTO;
+import cl.duoc.solicitudesMS.dto.SolicitudConsultaDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudCreadaDTO;
 import cl.duoc.solicitudesMS.model.EstadoSolicitud;
 import cl.duoc.solicitudesMS.model.SolicitudRetiro;
+import cl.duoc.solicitudesMS.model.TipoResiduo;
 import cl.duoc.solicitudesMS.repository.SolicitudRetiroRepository;
+import cl.duoc.solicitudesMS.repository.TipoResiduoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class SolicitudRetiroService {
 
     private final SolicitudRetiroRepository repository;
+    private final TipoResiduoRepository tipoResiduoRepository;
 
-    public SolicitudRetiroService(SolicitudRetiroRepository repository) {
+    public SolicitudRetiroService(
+            SolicitudRetiroRepository repository,
+            TipoResiduoRepository tipoResiduoRepository
+    ) {
         this.repository = repository;
+        this.tipoResiduoRepository = tipoResiduoRepository;
     }
 
     public SolicitudCreadaDTO crearSolicitud(CrearSolicitudDTO datos) {
         SolicitudRetiro solicitud = new SolicitudRetiro();
 
+        TipoResiduo tipoResiduo = tipoResiduoRepository
+                .findById(datos.getTipoResiduoId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No existe el tipo de residuo solicitado"
+                ));
+
         solicitud.setVecinoId(datos.getVecinoId());
         solicitud.setDireccion(datos.getDireccion());
         solicitud.setFolio(UUID.randomUUID().toString());
-        solicitud.setTipoResiduo(datos.getTipoResiduo());
+        solicitud.setTipoResiduo(tipoResiduo);
         solicitud.setHorarioPreferido(datos.getHorarioPreferido());
         solicitud.setCantidadKg(datos.getCantidadKg());
         solicitud.setEstado(EstadoSolicitud.PENDIENTE);
@@ -37,5 +56,24 @@ public class SolicitudRetiroService {
         );
     }
 
+    public List<SolicitudConsultaDTO> consultarSolicitudes(String vecinoId) {
+        List<SolicitudRetiro> solicitudes =
+                repository.findByVecinoId(vecinoId);
+
+        List<SolicitudConsultaDTO> resultado = new ArrayList<>();
+
+        for (SolicitudRetiro solicitud : solicitudes) {
+            SolicitudConsultaDTO dto = new SolicitudConsultaDTO(
+                    solicitud.getFolio(),
+                    solicitud.getDireccion(),
+                    solicitud.getTipoResiduo().getNombre(),
+                    solicitud.getCantidadKg(),
+                    solicitud.getHorarioPreferido(),
+                    solicitud.getEstado()
+            );
+            resultado.add(dto);
+        }
+        return resultado;
+    }
 
 }

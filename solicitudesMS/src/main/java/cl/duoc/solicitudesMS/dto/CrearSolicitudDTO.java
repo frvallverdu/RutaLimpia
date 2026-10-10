@@ -4,6 +4,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.time.LocalDateTime;
 
 @Getter
@@ -11,9 +15,19 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class CrearSolicitudDTO {
 
+    @NotBlank
     private String vecinoId;
+
+    @NotBlank
     private String direccion;
+
+    @NotNull
     private Long tipoResiduoId;
-    private Integer cantidadKg;
+
+    @NotNull
     private LocalDateTime horarioPreferido;
+
+    @NotNull
+    @Positive
+    private Integer cantidadKg;
 }

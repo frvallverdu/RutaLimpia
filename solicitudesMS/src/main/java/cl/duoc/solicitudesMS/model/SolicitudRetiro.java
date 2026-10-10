@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "solicitudes_retiro")
@@ -40,4 +42,7 @@ public class SolicitudRetiro {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoSolicitud estado;
+
+    @OneToMany(mappedBy = "solicitud")
+    private List<HistorialEstado> historialEstados = new ArrayList<>();
 }
