@@ -1,6 +1,7 @@
 package cl.duoc.solicitudesMS.controller;
 
 import cl.duoc.solicitudesMS.dto.CrearSolicitudDTO;
+import cl.duoc.solicitudesMS.dto.RegistrarResultadoDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudConsultaDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudCreadaDTO;
 import cl.duoc.solicitudesMS.model.TipoResiduo;
@@ -40,5 +41,14 @@ public class SolicitudRetiroController {
     @GetMapping("/tipos-residuo")
     public List<TipoResiduo> listarTiposResiduo() {
         return service.listarTiposResiduo();
+    }
+
+    @PostMapping("/{folio}/resultado")
+    public ResponseEntity<Void> registrarResultado(
+            @PathVariable String folio,
+            @Valid @RequestBody RegistrarResultadoDTO datos
+    ) {
+        service.registrarResultado(folio, datos.getResultado());
+        return ResponseEntity.noContent().build();
     }
 }

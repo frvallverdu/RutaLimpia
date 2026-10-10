@@ -96,4 +96,38 @@ public class SolicitudRetiroService {
         return tipoResiduoRepository.findAll();
     }
 
+    @Transactional
+    public void registrarResultado(String folio, EstadoSolicitud resultado) {
+        if (resultado != EstadoSolicitud.REALIZADA
+                && resultado != EstadoSolicitud.FALLIDA) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El resultado debe ser REALIZADA o FALLIDA"
+            );
+        }
+
+        SolicitudRetiro solicitud = repository.findByFolio(folio)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No existe una solicitud con ese folio"
+                ));
+
+        if (solicitud.getEstado() != EstadoSolicitud.ASIGNADA) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Solo se puede registrar el resultado de una solicitud ASIGNADA"
+            );
+        }
+
+        solicitud.setEstado(resultado);
+        SolicitudRetiro guardada = repository.save(solicitud);
+
+        HistorialEstado historial = new HistorialEstado();
+        historial.setEstado(resultado);
+        historial.setFechaHora(LocalDateTime.now());
+        historial.setSolicitud(guardada);
+
+        historialEstadoRepository.save(historial);
+    }
+
 }
