@@ -27,9 +27,12 @@ public class SolicitudRetiro {
     @Column(nullable = false, length = 200)
     private String direccion;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_tipo", nullable = false)
     private TipoResiduo tipoResiduo;
+
+    @Column(nullable = false)
+    private Integer cantidadKg;
 
     @Column(nullable = false)
     private LocalDateTime horarioPreferido;
