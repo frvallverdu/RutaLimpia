@@ -3,6 +3,7 @@ package cl.duoc.solicitudesMS.controller;
 import cl.duoc.solicitudesMS.dto.CrearSolicitudDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudConsultaDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudCreadaDTO;
+import cl.duoc.solicitudesMS.model.TipoResiduo;
 import cl.duoc.solicitudesMS.service.SolicitudRetiroService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -34,5 +35,10 @@ public class SolicitudRetiroController {
             @PathVariable String vecinoId
     ) {
         return service.consultarSolicitudes(vecinoId);
+    }
+
+    @GetMapping("/tipos-residuo")
+    public List<TipoResiduo> listarTiposResiduo() {
+        return service.listarTiposResiduo();
     }
 }

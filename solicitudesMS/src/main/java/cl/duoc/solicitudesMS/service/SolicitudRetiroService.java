@@ -4,33 +4,41 @@ import cl.duoc.solicitudesMS.dto.CrearSolicitudDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudConsultaDTO;
 import cl.duoc.solicitudesMS.dto.SolicitudCreadaDTO;
 import cl.duoc.solicitudesMS.model.EstadoSolicitud;
+import cl.duoc.solicitudesMS.model.HistorialEstado;
 import cl.duoc.solicitudesMS.model.SolicitudRetiro;
 import cl.duoc.solicitudesMS.model.TipoResiduo;
+import cl.duoc.solicitudesMS.repository.HistorialEstadoRepository;
 import cl.duoc.solicitudesMS.repository.SolicitudRetiroRepository;
 import cl.duoc.solicitudesMS.repository.TipoResiduoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 public class SolicitudRetiroService {
-
+    private final HistorialEstadoRepository historialEstadoRepository;
     private final SolicitudRetiroRepository repository;
     private final TipoResiduoRepository tipoResiduoRepository;
 
     public SolicitudRetiroService(
+            HistorialEstadoRepository historialEstadoRepository,
             SolicitudRetiroRepository repository,
             TipoResiduoRepository tipoResiduoRepository
     ) {
+        this.historialEstadoRepository = historialEstadoRepository;
         this.repository = repository;
         this.tipoResiduoRepository = tipoResiduoRepository;
     }
 
+    @Transactional
     public SolicitudCreadaDTO crearSolicitud(CrearSolicitudDTO datos) {
+
         SolicitudRetiro solicitud = new SolicitudRetiro();
 
         TipoResiduo tipoResiduo = tipoResiduoRepository
@@ -50,12 +58,19 @@ public class SolicitudRetiroService {
 
         SolicitudRetiro guardada = repository.save(solicitud);
 
+        HistorialEstado historial = new HistorialEstado();
+        historial.setEstado(guardada.getEstado());
+        historial.setFechaHora(LocalDateTime.now());
+        historial.setSolicitud(guardada);
+        historialEstadoRepository.save(historial);
+
         return new SolicitudCreadaDTO(
                 guardada.getFolio(),
                 guardada.getEstado()
         );
     }
 
+    @Transactional(readOnly = true)
     public List<SolicitudConsultaDTO> consultarSolicitudes(String vecinoId) {
         List<SolicitudRetiro> solicitudes =
                 repository.findByVecinoId(vecinoId);
@@ -74,6 +89,11 @@ public class SolicitudRetiroService {
             resultado.add(dto);
         }
         return resultado;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TipoResiduo> listarTiposResiduo() {
+        return tipoResiduoRepository.findAll();
     }
 
 }
