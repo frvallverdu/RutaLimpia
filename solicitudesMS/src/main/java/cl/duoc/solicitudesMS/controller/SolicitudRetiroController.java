@@ -51,4 +51,12 @@ public class SolicitudRetiroController {
         service.registrarResultado(folio, datos.getResultado());
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{folio}/asignacion")
+    public ResponseEntity<Void> marcarComoAsignada(
+            @PathVariable String folio
+    ) {
+        service.marcarComoAsignada(folio);
+        return ResponseEntity.noContent().build();
+    }
 }

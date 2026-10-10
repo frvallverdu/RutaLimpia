@@ -130,4 +130,30 @@ public class SolicitudRetiroService {
         historialEstadoRepository.save(historial);
     }
 
+    @Transactional
+    public void marcarComoAsignada(String folio) {
+        SolicitudRetiro solicitud = repository.findByFolio(folio)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No existe una solicitud con ese folio"
+                ));
+
+        if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Solo se puede asignar una solicitud PENDIENTE"
+            );
+        }
+
+        solicitud.setEstado(EstadoSolicitud.ASIGNADA);
+        SolicitudRetiro guardada = repository.save(solicitud);
+
+        HistorialEstado historial = new HistorialEstado();
+        historial.setEstado(EstadoSolicitud.ASIGNADA);
+        historial.setFechaHora(LocalDateTime.now());
+        historial.setSolicitud(guardada);
+
+        historialEstadoRepository.save(historial);
+    }
+
 }
