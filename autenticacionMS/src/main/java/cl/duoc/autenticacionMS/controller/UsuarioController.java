@@ -28,6 +28,7 @@ public class UsuarioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "bearerAuth")
     @GetMapping("/perfil")
     public UsuarioCreadoDTO consultarPerfil(Authentication authentication) {
         // Spring obtiene el correo de la identidad que guardó el filtro JWT.

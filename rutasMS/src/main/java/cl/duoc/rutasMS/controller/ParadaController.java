@@ -23,6 +23,7 @@ public class ParadaController {
         return paradaService.listarParadas(idRuta);
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "bearerAuth")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ParadaResponse agregarParada(
@@ -31,6 +32,7 @@ public class ParadaController {
         return paradaService.agregarParada(idRuta, datos);
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "bearerAuth")
     @PatchMapping("/{idParada}/resultado")
     public ParadaResponse registrarResultado(
             @PathVariable("idRuta") Long idRuta,
