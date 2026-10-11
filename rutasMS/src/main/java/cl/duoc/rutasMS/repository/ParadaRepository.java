@@ -13,7 +13,7 @@ public interface ParadaRepository extends JpaRepository<Parada, Long> {
     Optional<Parada> findByIdParadaAndRuta_IdRuta(
             Long idParada, Long idRuta);
 
-    boolean existsByIdSolicitud(Long idSolicitud);
+    boolean existsByFolio(String folio);
 
     boolean existsByRuta_IdRutaAndOrden(Long idRuta, Integer orden);
 
