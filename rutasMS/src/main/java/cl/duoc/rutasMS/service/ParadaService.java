@@ -1,9 +1,12 @@
 package cl.duoc.rutasMS.service;
 
+import cl.duoc.rutasMS.client.ResultadoSolicitudRequest;
+import cl.duoc.rutasMS.client.SolicitudesClient;
 import cl.duoc.rutasMS.dto.*;
 import cl.duoc.rutasMS.model.Parada;
 import cl.duoc.rutasMS.model.Ruta;
 import cl.duoc.rutasMS.repository.ParadaRepository;
+import feign.FeignException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,12 +25,15 @@ public class ParadaService {
 
     private final ParadaRepository paradaRepository;
     private final RutaService rutaService;
+    private final SolicitudesClient solicitudesClient;
 
     public ParadaService(
             ParadaRepository paradaRepository,
-            RutaService rutaService) {
+            RutaService rutaService,
+            SolicitudesClient solicitudesClient) {
         this.paradaRepository = paradaRepository;
         this.rutaService = rutaService;
+        this.solicitudesClient = solicitudesClient;
     }
 
     @Transactional(readOnly = true)
@@ -102,15 +108,19 @@ public class ParadaService {
         parada.setOrden(datos.orden());
         parada.setEstado("PENDIENTE");
 
+        Parada guardada;
         try {
-            return ParadaResponse.desde(
-                    paradaRepository.saveAndFlush(parada));
+            guardada = paradaRepository.saveAndFlush(parada);
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "El folio o el orden ya están asignados",
                     ex);
         }
+
+        llamarSolicitudes(() -> solicitudesClient.marcarAsignada(folio));
+
+        return ParadaResponse.desde(guardada);
     }
 
     public ParadaResponse registrarResultado(
@@ -166,7 +176,30 @@ public class ParadaService {
         parada.setObservacion(observacion);
         parada.setFechaResultado(LocalDateTime.now());
 
-        return ParadaResponse.desde(paradaRepository.save(parada));
+        Parada guardada = paradaRepository.saveAndFlush(parada);
+
+        String resultadoSolicitud =
+                "EXITOSO".equals(estado) ? "REALIZADA" : "FALLIDA";
+        llamarSolicitudes(() -> solicitudesClient.registrarResultado(
+                guardada.getFolio(),
+                new ResultadoSolicitudRequest(resultadoSolicitud)));
+
+        return ParadaResponse.desde(guardada);
+    }
+
+    private void llamarSolicitudes(Runnable llamada) {
+        try {
+            llamada.run();
+        } catch (FeignException.NotFound ex) {
+            throw error(HttpStatus.NOT_FOUND,
+                    "El folio no existe en Solicitudes");
+        } catch (FeignException.Unauthorized | FeignException.Forbidden ex) {
+            throw error(HttpStatus.valueOf(ex.status()),
+                    "Solicitudes rechazó el token o el rol del usuario");
+        } catch (FeignException ex) {
+            throw error(HttpStatus.BAD_GATEWAY,
+                    "No se pudo comunicar con Solicitudes");
+        }
     }
 
     private ResponseStatusException error(
