@@ -1,6 +1,5 @@
 # RutaLimpia
 
-<<<<<<< HEAD
 **Integrantes:** Francisco Vallverdú y Diego Ramos
 
 ## ¿Qué es RutaLimpia?
@@ -195,4 +194,4 @@ La especificación OpenAPI en formato JSON está disponible en /v3/api-docs en e
 En Autenticación, el registro de vecino y el inicio de sesión son públicos. Para probar el perfil y las operaciones protegidas de Solicitudes o las operaciones de Rutas que llaman a Solicitudes, inicia sesión, copia el token JWT y pulsa **Authorize** en Swagger UI. Pega solo el token, sin escribir Bearer; Swagger agrega ese prefijo automáticamente. Solicitudes valida el rol: crear y consultar solicitudes requiere VECINO; asignar una solicitud o registrar su resultado requiere CONDUCTOR. Flota no exige token en la configuración actual.
 =======
 Integrantes : Francisco Vallverdú ; Diego Ramos
->>>>>>> origin/main
+
