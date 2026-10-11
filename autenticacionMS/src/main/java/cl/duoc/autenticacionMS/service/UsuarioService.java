@@ -71,4 +71,20 @@ public class UsuarioService {
                 guardado.getRol().getNombre()
         );
     }
+
+    @Transactional(readOnly = true)
+    public UsuarioCreadoDTO consultarPerfil(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No existe un usuario con ese correo"
+                ));
+
+        return new UsuarioCreadoDTO(
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getEmail(),
+                usuario.getRol().getNombre()
+        );
+    }
 }
