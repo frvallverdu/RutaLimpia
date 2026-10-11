@@ -42,6 +42,10 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/solicitudes/*/resultado"
                         ).hasRole("CONDUCTOR")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/solicitudes/*/asignacion"
+                        ).hasRole("CONDUCTOR")
                         .anyRequest().authenticated()
                 );
 
