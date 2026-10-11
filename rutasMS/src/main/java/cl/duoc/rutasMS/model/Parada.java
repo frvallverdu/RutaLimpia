@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "paradas", uniqueConstraints = {
         @UniqueConstraint(
-                name = "uk_parada_solicitud",
-                columnNames = "id_solicitud"),
+                name = "uk_parada_folio",
+                columnNames = "folio"),
         @UniqueConstraint(
                 name = "uk_parada_ruta_orden",
                 columnNames = {"id_ruta", "orden"})
@@ -29,8 +29,8 @@ public class Parada {
     @JoinColumn(name = "id_ruta", nullable = false)
     private Ruta ruta;
 
-    @Column(name = "id_solicitud", nullable = false)
-    private Long idSolicitud;
+    @Column(name = "folio", nullable = false, length = 36)
+    private String folio;
 
     @Column(nullable = false, length = 255)
     private String direccion;

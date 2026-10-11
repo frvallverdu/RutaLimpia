@@ -1,7 +1,7 @@
 package cl.duoc.rutasMS.dto;
 
 public record CrearParadaRequest(
-        Long idSolicitud,
+        String folio,
         String direccion,
         Integer orden) {
 }

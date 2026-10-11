@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -45,10 +46,20 @@ public class ParadaService {
 
         Ruta ruta = rutaService.buscarRuta(idRuta);
 
-        if (datos.idSolicitud() == null || datos.idSolicitud() <= 0) {
+        String folio = datos.folio() == null ? "" : datos.folio().trim();
+
+        if (folio.isEmpty()) {
             throw error(
                     HttpStatus.BAD_REQUEST,
-                    "El ID de solicitud debe ser mayor que cero");
+                    "El folio es obligatorio");
+        }
+
+        try {
+            UUID.fromString(folio);
+        } catch (IllegalArgumentException ex) {
+            throw error(
+                    HttpStatus.BAD_REQUEST,
+                    "El folio no tiene un formato válido");
         }
 
         if (datos.direccion() == null || datos.direccion().isBlank()) {
@@ -71,10 +82,10 @@ public class ParadaService {
                     "El orden debe ser mayor que cero");
         }
 
-        if (paradaRepository.existsByIdSolicitud(datos.idSolicitud())) {
+        if (paradaRepository.existsByFolio(folio)) {
             throw error(
                     HttpStatus.CONFLICT,
-                    "La solicitud ya tiene una parada asignada");
+                    "Ya existe una parada con ese folio");
         }
 
         if (paradaRepository.existsByRuta_IdRutaAndOrden(
@@ -86,7 +97,7 @@ public class ParadaService {
 
         Parada parada = new Parada();
         parada.setRuta(ruta);
-        parada.setIdSolicitud(datos.idSolicitud());
+        parada.setFolio(folio);
         parada.setDireccion(direccion);
         parada.setOrden(datos.orden());
         parada.setEstado("PENDIENTE");
@@ -97,7 +108,7 @@ public class ParadaService {
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "La solicitud o el orden ya están asignados",
+                    "El folio o el orden ya están asignados",
                     ex);
         }
     }
