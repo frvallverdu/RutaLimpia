@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gatewayMS
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: autenticacion
+              uri: http://localhost:8086
+              predicates:
+                - Path=/api/auth/**,/api/usuarios/**
+
+            - id: solicitudes
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/solicitudes/**
+
+            - id: flota
+              uri: http://localhost:8085
+              predicates:
+                - Path=/api/camiones/**
+
+            - id: rutas
+              uri: http://localhost:8087
+              predicates:
+                - Path=/api/rutas/**
