@@ -31,6 +31,17 @@ services:
       mysql-solicitudes:
         condition: service_healthy
 
+  gateway-ms:
+    build:
+      context: ./gatewayMS
+    ports:
+      - "8080:8080"
+    depends_on:
+      autenticacion-ms:
+        condition: service_started
+      solicitudes-ms:
+        condition: service_started
+
   mysql-autenticacion:
     image: mysql:8.4
     environment:

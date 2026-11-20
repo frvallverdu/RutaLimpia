@@ -10,21 +10,21 @@ spring:
         webmvc:
           routes:
             - id: autenticacion
-              uri: http://localhost:8086
+              uri: http://autenticacion-ms:8086
               predicates:
                 - Path=/api/auth/**,/api/usuarios/**
 
             - id: solicitudes
-              uri: http://localhost:8084
+              uri: http://solicitudes-ms:8084
               predicates:
                 - Path=/api/solicitudes/**
 
             - id: flota
-              uri: http://localhost:8085
+              uri: http://flota-ms:8085
               predicates:
                 - Path=/api/camiones/**
 
             - id: rutas
-              uri: http://localhost:8087
+              uri: http://rutas-ms:8087
               predicates:
                 - Path=/api/rutas/**
