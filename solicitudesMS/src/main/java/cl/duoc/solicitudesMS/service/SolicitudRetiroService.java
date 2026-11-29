@@ -10,6 +10,7 @@ import cl.duoc.solicitudesMS.model.TipoResiduo;
 import cl.duoc.solicitudesMS.repository.HistorialEstadoRepository;
 import cl.duoc.solicitudesMS.repository.SolicitudRetiroRepository;
 import cl.duoc.solicitudesMS.repository.TipoResiduoRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,15 +26,18 @@ public class SolicitudRetiroService {
     private final HistorialEstadoRepository historialEstadoRepository;
     private final SolicitudRetiroRepository repository;
     private final TipoResiduoRepository tipoResiduoRepository;
+    private final ObjectProvider<SolicitudSqsPublisher> sqsPublisherProvider;
 
     public SolicitudRetiroService(
             HistorialEstadoRepository historialEstadoRepository,
             SolicitudRetiroRepository repository,
-            TipoResiduoRepository tipoResiduoRepository
+            TipoResiduoRepository tipoResiduoRepository,
+            ObjectProvider<SolicitudSqsPublisher> sqsPublisherProvider
     ) {
         this.historialEstadoRepository = historialEstadoRepository;
         this.repository = repository;
         this.tipoResiduoRepository = tipoResiduoRepository;
+        this.sqsPublisherProvider = sqsPublisherProvider;
     }
 
     @Transactional
@@ -63,6 +67,8 @@ public class SolicitudRetiroService {
         historial.setFechaHora(LocalDateTime.now());
         historial.setSolicitud(guardada);
         historialEstadoRepository.save(historial);
+
+        sqsPublisherProvider.ifAvailable(publisher -> publisher.publicarSolicitud(guardada));
 
         return new SolicitudCreadaDTO(
                 guardada.getFolio(),
