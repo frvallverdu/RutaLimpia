@@ -16,17 +16,15 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 @ConditionalOnProperty(name = "aws.sqs.enabled", havingValue = "true")
 public class SolicitudSqsPublisher {
     private static final Logger LOGGER = LoggerFactory.getLogger(SolicitudSqsPublisher.class);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final SqsClient sqsClient;
-    private final ObjectMapper objectMapper;
     private final String queueUrl;
 
     public SolicitudSqsPublisher(
             SqsClient sqsClient,
-            ObjectMapper objectMapper,
             @Value("${SOLICITUDES_QUEUE_URL}") String queueUrl) {
         this.sqsClient = sqsClient;
-        this.objectMapper = objectMapper;
         this.queueUrl = queueUrl;
     }
 
@@ -34,7 +32,7 @@ public class SolicitudSqsPublisher {
         String pruebaId = UUID.randomUUID().toString();
         String cuerpo;
         try {
-            cuerpo = objectMapper.writeValueAsString(Map.of(
+            cuerpo = OBJECT_MAPPER.writeValueAsString(Map.of(
                     "evento", "SOLICITUD_CREADA",
                     "folio", solicitud.getFolio(),
                     "vecinoId", solicitud.getVecinoId(),
