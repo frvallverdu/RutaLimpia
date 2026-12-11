@@ -1,0 +1,241 @@
+services:
+  mysql-solicitudes:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: rutalimpia_solicitudes_db
+      MYSQL_USER: ${SOLICITUDES_DB_USER}
+      MYSQL_PASSWORD: ${SOLICITUDES_DB_PASSWORD}
+    volumes:
+      - datos-solicitudes:/var/lib/mysql
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - mysql-solicitudes
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ip-172-31-44-35.ec2.internal
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  solicitudes-ms:
+    image: 590184112726.dkr.ecr.us-east-1.amazonaws.com/rutalimpia:solicitudes-v1
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-solicitudes:3306/rutalimpia_solicitudes_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${SOLICITUDES_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${SOLICITUDES_DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_OPEN_IN_VIEW: "false"
+      SPRING_SQL_INIT_MODE: always
+      JWT_SECRET: ${JWT_SECRET}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_SQS_ENABLED: ${AWS_SQS_ENABLED:-true}
+      SOLICITUDES_QUEUE_URL: ${SOLICITUDES_QUEUE_URL:-https://sqs.us-east-1.amazonaws.com/590184112726/rutalimpia-solicitudes}
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - solicitudes-ms
+    deploy:
+      replicas: 1
+      placement:
+        preferences:
+          - spread: node.labels.swarm-node
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  mysql-autenticacion:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: rutalimpia_autenticacion_db
+      MYSQL_USER: ${AUTH_DB_USER}
+      MYSQL_PASSWORD: ${AUTH_DB_PASSWORD}
+    volumes:
+      - datos-autenticacion:/var/lib/mysql
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - mysql-autenticacion
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ip-172-31-44-35.ec2.internal
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  autenticacion-ms:
+    image: 590184112726.dkr.ecr.us-east-1.amazonaws.com/rutalimpia:autenticacion-v1
+    environment:
+      SERVER_PORT: "8086"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-autenticacion:3306/rutalimpia_autenticacion_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SQL_INIT_MODE: always
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - autenticacion-ms
+    deploy:
+      replicas: 1
+      placement:
+        preferences:
+          - spread: node.labels.swarm-node
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  mysql-flota:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: rutalimpia_flota
+      MYSQL_USER: ${FLOTA_DB_USER}
+      MYSQL_PASSWORD: ${FLOTA_DB_PASSWORD}
+    volumes:
+      - datos-flota:/var/lib/mysql
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - mysql-flota
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ip-172-31-44-35.ec2.internal
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  flota-ms:
+    image: 590184112726.dkr.ecr.us-east-1.amazonaws.com/rutalimpia:flota-v1
+    environment:
+      SERVER_PORT: "8085"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-flota:3306/rutalimpia_flota?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${FLOTA_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${FLOTA_DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_OPEN_IN_VIEW: "false"
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - flota-ms
+    deploy:
+      replicas: 1
+      placement:
+        preferences:
+          - spread: node.labels.swarm-node
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  mysql-rutas:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: rutalimpia_rutas
+      MYSQL_USER: ${RUTAS_DB_USER}
+      MYSQL_PASSWORD: ${RUTAS_DB_PASSWORD}
+    volumes:
+      - datos-rutas:/var/lib/mysql
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - mysql-rutas
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ip-172-31-44-35.ec2.internal
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  rutas-ms:
+    image: 590184112726.dkr.ecr.us-east-1.amazonaws.com/rutalimpia:rutas-v1
+    environment:
+      SERVER_PORT: "8087"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-rutas:3306/rutalimpia_rutas?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${RUTAS_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${RUTAS_DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_OPEN_IN_VIEW: "false"
+      SOLICITUDES_URL: http://solicitudes-ms:8084
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - rutas-ms
+    deploy:
+      replicas: 1
+      placement:
+        preferences:
+          - spread: node.labels.swarm-node
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  gateway-ms:
+    image: 590184112726.dkr.ecr.us-east-1.amazonaws.com/rutalimpia:gateway-v1
+    ports:
+      - target: 8080
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    networks:
+      rutalimpia-overlay:
+        aliases:
+          - gateway-ms
+    deploy:
+      replicas: 1
+      placement:
+        preferences:
+          - spread: node.labels.swarm-node
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+networks:
+  rutalimpia-overlay:
+    driver: overlay
+
+volumes:
+  datos-solicitudes:
+    external: true
+    name: rutalimpia_datos-solicitudes
+  datos-autenticacion:
+    external: true
+    name: rutalimpia_datos-autenticacion
+  datos-flota:
+    external: true
+    name: rutalimpia_datos-flota
+  datos-rutas:
+    external: true
+    name: rutalimpia_datos-rutas
